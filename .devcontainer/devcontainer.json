@@ -1,14 +1,25 @@
 {
-  "build": {
-    "dockerfile": "Dockerfile"
+  "name": "Flutter + Node + All Tools (Final v2)",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
   },
+
+  "onCreateCommand": "chmod +x .devcontainer/install_flutter.sh",
+  "postCreateCommand": "bash .devcontainer/install_flutter.sh",
+  
+  // (수정!) POSIX 표준인 '.' 명령어로 변경하여 호환성 문제 해결
+  "postStartCommand": ". ~/.bashrc",
+
   "forwardPorts": [3000],
-  "name": "Flutter",
   "customizations": {
     "vscode": {
       "extensions": [
         "Dart-Code.dart-code",
-        "Dart-Code.flutter"
+        "Dart-Code.flutter",
+        "dracula-theme.theme-dracula"
       ]
     }
   }
