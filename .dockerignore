@@ -1,0 +1,9 @@
+.git
+.gitignore
+.idea
+.vscode
+build
+.dart_tool
+.pub-cache
+*.log
+README.md

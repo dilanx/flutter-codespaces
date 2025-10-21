@@ -1,0 +1,84 @@
+openapi: 3.0.0
+info:
+  title: Zelkova Camping App Mock API
+  version: 1.0.0
+paths:
+  /api/campsites/featured:
+    get:
+      summary: Get featured campsites
+      responses:
+        '200':
+          description: A list of featured campsites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampingType'
+  /api/campsites:
+    get:
+      summary: Get all campsites
+      responses:
+        '200':
+          description: A list of all campsites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampingType'
+  /api/campsites/{id}:
+    get:
+      summary: Get a single campsite by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A single campsite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampingType'
+components:
+  schemas:
+    CampingType:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        price:
+          type: number
+        rating:
+          type: number
+        location:
+          type: object
+          properties:
+            latitude:
+              type: number
+            longitude:
+              type: number
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        rating:
+          type: number
+        comment:
+          type: string
