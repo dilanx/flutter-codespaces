@@ -11,9 +11,9 @@ void main() {
 
   test('createBooking should add a new booking to the list', () async {
     // Arrange
-    final campingTypeId = 'c1';
+    const campingTypeId = 'c1';
     final date = DateTime.now();
-    final numberOfPeople = 2;
+    const numberOfPeople = 2;
 
     // Act
     await bookingProvider.createBooking(

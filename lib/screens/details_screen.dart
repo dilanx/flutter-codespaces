@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app/models/camping_type.dart';
 import 'package:flutter_app/providers/campsite_provider.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package.provider/provider.dart';
+import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 class DetailsScreen extends StatefulWidget {

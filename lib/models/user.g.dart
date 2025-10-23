@@ -21,7 +21,6 @@ class UserAdapter extends TypeAdapter<User> {
       name: fields[1] as String,
       email: fields[2] as String,
       profileImageUrl: fields[3] as String,
-      favorites: (fields[4] as List).cast<String>(),
     );
   }
 
@@ -37,8 +36,7 @@ class UserAdapter extends TypeAdapter<User> {
       ..write(obj.email)
       ..writeByte(3)
       ..write(obj.profileImageUrl)
-      ..writeByte(4)
-      ..write(obj.favorites);
+      ..writeByte(4);
   }
 
   @override
