@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Naver Login Credentials -->
+    <string name="naver_client_id">{YOUR_NAVER_CLIENT_ID}</string>
+    <string name="naver_client_secret">{YOUR_NAVER_CLIENT_SECRET}</string>
+    <string name="naver_client_name">{YOUR_APP_NAME}</string>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "404877783341",
+    "project_id": "zelkova-af970",
+    "storage_bucket": "zelkova-af970.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:404877783341:android:658bf47a6bb56ad8fe63a4",
+        "android_client_info": {
+          "package_name": "com.hancheon.zelkova"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmbBqaZ_OMRF_KNrO3aez0qd3bQCtYhrs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

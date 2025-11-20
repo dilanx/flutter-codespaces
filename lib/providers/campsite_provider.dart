@@ -41,7 +41,7 @@ class CampsiteProvider with ChangeNotifier {
     try {
       _featuredCampsites = await _apiService.fetchFeaturedCampsites();
     } catch (e) {
-      print('Error fetching featured campsites: $e');
+      debugPrint('Error fetching featured campsites: $e');
     }
 
     _isLoading = false;
@@ -76,7 +76,7 @@ class CampsiteProvider with ChangeNotifier {
       }
     } catch (e) {
       // Handle API error, rely on cache if available
-      print('Error fetching campsites: $e');
+      debugPrint('Error fetching campsites: $e');
     }
 
     _isLoading = false;

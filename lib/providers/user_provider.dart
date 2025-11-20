@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase;
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_naver_login/flutter_naver_login.dart';
+import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart' as kakao;
 import 'package:flutter_app/models/user.dart';
+import 'package:http/http.dart' as http;
 
 class UserProvider with ChangeNotifier {
   final firebase.FirebaseAuth _auth = firebase.FirebaseAuth.instance;
@@ -33,6 +37,26 @@ class UserProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Backend communication to get custom token
+  Future<String> _getFirebaseCustomToken(String provider, String accessToken) async {
+    // IMPORTANT: Replace with your actual backend URL
+    final Uri url = Uri.parse('https://your-backend.com/auth/$provider');
+    //TODO: Use valid URL
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: json.encode({'accessToken': accessToken}),
+    );
+
+    if (response.statusCode == 200) {
+      final body = json.decode(response.body);
+      return body['firebaseToken'];
+    } else {
+      throw Exception('Failed to get custom token from backend: ${response.body}');
+    }
+  }
+
+
   // Email & Password Authentication
   Future<void> signUpWithEmail(String email, String password) async {
     try {
@@ -50,22 +74,84 @@ class UserProvider with ChangeNotifier {
     }
   }
 
-  // Google Authentication
-  Future<void> signInWithGoogle() async {
-    try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.authenticate();
-      if (googleUser == null) return; // User cancelled the sign-in
+ // Google Authentication
+Future<void> signInWithGoogle() async {
+  try {
+    // 1. 'signIn()' 대신 'authenticate()' 호출
+    final GoogleSignInAccount? googleUser = await _googleSignIn.authenticate();
 
-      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-      final firebase.AuthCredential credential = firebase.GoogleAuthProvider.credential(
+    // 사용자가 로그인을 취소하면 googleUser는 null이 됩니다.
+    if (googleUser == null) {
+      return; // 사용자가 로그인을 취소했습니다.
+    }
+
+    final firebase.AuthCredential credential;
+
+    if (kIsWeb) {
+      // 2. 웹에서는 기존 방식대로 'idToken'만 사용 (웹은 accessToken이 없음)
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      credential = firebase.GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
-        accessToken: null, // 앱 환경 구축시 활성화
       );
-      await _auth.signInWithCredential(credential);
-    } on firebase.FirebaseAuthException catch (e) {
-      throw Exception(e.message);
+    } else {
+      // 3. (★중요★) 모바일에서는 'authorizationClient'를 사용해 토큰 요청
+      // 'scopes'는 Firebase 인증에 필요한 기본값입니다.
+      final GoogleSignInClientAuthorization? authClient =
+          await googleUser.authorizationClient.authorizationForScopes(
+        <String>['email', 'profile'],
+      );
+
+      if (authClient == null) {
+        throw Exception('Failed to get authorization client.');
+      }
+
+      credential = firebase.GoogleAuthProvider.credential(
+        // 'accessToken'을 'googleAuth'가 아닌 'authClient'에서 가져옵니다.
+        accessToken: authClient.accessToken,
+        idToken: null, // 모바일에서는 idToken 대신 accessToken을 사용
+      );
+    }
+
+    // 4. Firebase에 로그인
+    await _auth.signInWithCredential(credential);
+
+  } on firebase.FirebaseAuthException catch (e) {
+    throw Exception(e.message);
+  } catch (e) {
+    throw Exception('Google sign-in failed: ${e.toString()}');
+  }
+}
+
+  // Naver Authentication
+  Future<void> signInWithNaver() async {
+    try {
+      final NaverLoginResult result = await FlutterNaverLogin.logIn();
+
+      if (result.status == NaverLoginStatus.loggedIn) {
+        final NaverAccessToken accessToken = await FlutterNaverLogin.currentAccessToken;
+        final customToken = await _getFirebaseCustomToken('naver', accessToken.accessToken);
+        await _auth.signInWithCustomToken(customToken);
+      } else {
+        // Handle other statuses or do nothing
+        return;
+      }
+    } catch (e) {
+      throw Exception('Naver login failed: $e');
     }
   }
+
+  // Kakao Authentication
+  Future<void> signInWithKakao() async {
+    try {
+      final kakao.OAuthToken token = await kakao.UserApi.instance.loginWithKakaoAccount();
+      final accessToken = token.accessToken;
+      final customToken = await _getFirebaseCustomToken('kakao', accessToken);
+      await _auth.signInWithCustomToken(customToken);
+    } catch (e) {
+      throw Exception('Kakao login failed: $e');
+    }
+  }
+
 
   // Phone Number Authentication
   Future<void> verifyPhoneNumber(String phoneNumber, {
@@ -106,8 +192,30 @@ class UserProvider with ChangeNotifier {
 
   // Logout
   Future<void> logout() async {
-    // No need to check isSignedIn, signOut will not throw if not signed in.
-    await _googleSignIn.signOut();
+    // Log out from all possible providers, ignoring errors if a user is not signed in with a particular provider.
+    try {
+      await _googleSignIn.signOut();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Google sign out failed: $e');
+      }
+    }
+    try {
+      await FlutterNaverLogin.logOut();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Naver log out failed: $e');
+      }
+    }
+    try {
+      await kakao.UserApi.instance.logout();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Kakao log out failed: $e');
+      }
+    }
+
+    // Finally, sign out from Firebase
     await _auth.signOut();
   }
 }

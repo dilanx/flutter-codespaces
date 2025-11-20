@@ -21,15 +21,9 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -53,11 +47,30 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'YOUR_API_KEY',
-    appId: 'YOUR_APP_ID',
-    messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    authDomain: 'YOUR_AUTH_DOMAIN',
-    storageBucket: 'YOUR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyB6qT_m4ONyyQIq3xEUlqB_yD82bvvphic',
+    appId: '1:404877783341:web:6e10807b39441f8afe63a4',
+    messagingSenderId: '404877783341',
+    projectId: 'zelkova-af970',
+    authDomain: 'zelkova-af970.firebaseapp.com',
+    storageBucket: 'zelkova-af970.firebasestorage.app',
+    measurementId: 'G-6SGMRY2EP0',
   );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyDGoS1gtMlT7HGzKm2Lvavhozx67dByM1k',
+    appId: '1:404877783341:ios:b01ffbf857242ac0fe63a4',
+    messagingSenderId: '404877783341',
+    projectId: 'zelkova-af970',
+    storageBucket: 'zelkova-af970.firebasestorage.app',
+    iosBundleId: 'com.hancheon.zelkova',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyBmbBqaZ_OMRF_KNrO3aez0qd3bQCtYhrs',
+    appId: '1:404877783341:android:658bf47a6bb56ad8fe63a4',
+    messagingSenderId: '404877783341',
+    projectId: 'zelkova-af970',
+    storageBucket: 'zelkova-af970.firebasestorage.app',
+  );
+
 }

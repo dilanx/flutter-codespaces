@@ -6,18 +6,30 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_app/providers/booking_provider.dart';
 import 'package:flutter_app/providers/campsite_provider.dart';
 import 'package:flutter_app/providers/user_provider.dart';
+import 'package:flutter_app/screens/auth_screen.dart';
 import 'package:flutter_app/screens/loading_screen.dart';
 import 'package:flutter_app/screens/main_screen.dart';
 import 'package:flutter_app/screens/onboarding_screen.dart';
 
-import 'package:flutter_app/firebase_options.dart';
+import 'package:flutter_app/models/booking.dart';
+import 'package:flutter_app/models/camping_type.dart';
+import 'package:flutter_app/models/review.dart';
+import 'package:flutter_app/models/user.dart';
+
+import 'firebase_options.dart';
+import 'package:kakao_flutter_sdk_user/kakao_flutter_sdk_user.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  KakaoSdk.init(nativeAppKey: '{YOUR_KAKAO_NATIVE_APP_KEY}');
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await Hive.initFlutter();
+  Hive.registerAdapter(BookingAdapter());
+  Hive.registerAdapter(CampingTypeAdapter());
+  Hive.registerAdapter(ReviewAdapter());
+  Hive.registerAdapter(UserAdapter());
   runApp(
     MultiProvider(
       providers: [
@@ -45,6 +57,7 @@ class MyApp extends StatelessWidget {
         '/': (context) => const LoadingScreen(),
         '/home': (context) => const MainScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
+        '/auth': (context) => const AuthScreen(),
       },
     );
   }

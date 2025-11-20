@@ -26,12 +26,14 @@ dependencies:
   shared_preferences: ^2.0.0
   google_fonts: ^6.2.1
   # Firebase
-  firebase_core: ^4.2.0
+  firebase_core: ^4.2.1
   firebase_auth: ^6.1.1
-  google_sign_in: ^7.2.0
 
   # Other
   uuid: ^4.0.0
+  flutter_naver_login: 1.8.0
+  kakao_flutter_sdk_user: ^1.9.7+3
+  google_sign_in: ^7.2.0
 
 
 dev_dependencies:
